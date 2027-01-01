@@ -1,0 +1,42 @@
+
+config interface 'loopback'
+	option device 'lo'
+	option proto 'static'
+	list ipaddr '127.0.0.1/8'
+
+config globals 'globals'
+	option dhcp_default_duid '00030001c02d2ef64929'
+	option ula_prefix 'fd0f:619b:50b5::/48'
+	option packet_steering '0'
+
+config device
+	option name 'br-lan'
+	option type 'bridge'
+	option macaddr 'c2:2d:2e:f6:49:31'
+	list ports 'lan2'
+	list ports 'lan3'
+	list ports 'lan4'
+
+config interface 'lan'
+	option device 'br-lan'
+	option proto 'static'
+	option ipaddr '192.168.1.1'
+	option ip6assign '60'
+	option netmask '255.255.255.0'
+	option multipath 'off'
+
+config interface 'wan'
+	option proto 'dhcp'
+	option device 'lan1'
+	option sendclientid 'auto'
+	option multipath 'off'
+
+config interface 'wan6'
+	option proto 'dhcpv6'
+	option device 'lan1'
+	option reqaddress 'try'
+	option reqprefix 'auto'
+	option norelease '1'
+	option sendclientid 'auto'
+	option multipath 'off'
+

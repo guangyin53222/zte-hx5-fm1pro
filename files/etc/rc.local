@@ -1,0 +1,33 @@
+#!/bin/sh
+# 开机后自动在线安装 MaoFan 主题 + iStore 商店（只跑一次）
+# 日志：/tmp/install.log
+
+LOG=/tmp/install.log
+
+if [ -f /etc/mf_install_ok ]; then
+    exit 0
+fi
+
+# 注意：rc.local 里不能用 local（不在函数内，ash 会直接报错终止）
+count=0
+
+echo "[rc.local] $(date) 等待网络..." >> "$LOG"
+while ! ping -c 1 223.5.5.5 >/dev/null 2>&1; do
+    sleep 2
+    count=$((count + 1))
+    if [ "$count" -ge 90 ]; then
+        echo "[rc.local] 等待网络超时(180s)，本次跳过，下次开机重试" >> "$LOG"
+        exit 1
+    fi
+done
+
+echo "[rc.local] 网络就绪，开始安装 MaoFan" >> "$LOG"
+sh /etc/naofan.sh >> "$LOG" 2>&1
+
+echo "[rc.local] 开始安装 iStore" >> "$LOG"
+sh /etc/istore.run >> "$LOG" 2>&1
+
+echo "[rc.local] $(date) 流程结束" >> "$LOG"
+touch /etc/mf_install_ok
+
+exit 0
