@@ -1,7 +1,0 @@
-#!/bin/sh
-
-# 锁定 MaoFan 为默认主题
-uci set luci.main.mediaurlbase='/luci-static/maofan'
-uci commit luci
-
-exit 0
