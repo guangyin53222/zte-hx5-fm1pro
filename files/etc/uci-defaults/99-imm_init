@@ -1,0 +1,52 @@
+#!/bin/sh
+# imm_init: 语言 / 中国区 / 默认主题（首启一次）
+uci -q get system.@imm_init[0] >/dev/null || uci -q add system imm_init >/dev/null
+
+if ! uci -q get system.@imm_init[0].lang >/dev/null; then
+	uci -q batch <<-EOF
+		set luci.main.lang="auto"
+		commit luci
+		set system.@imm_init[0].lang="1"
+		commit system
+	EOF
+fi
+
+if ! uci -q get system.@imm_init[0].system_chn >/dev/null; then
+	case "$(uci -q get system.ntp.server)" in
+	""|"time.apple.com time1.google.com time.cloudflare.com pool.ntp.org")
+		uci -q batch <<-EOF
+			delete system.ntp.server
+			add_list system.ntp.server="ntp.tencent.com"
+			add_list system.ntp.server="ntp1.aliyun.com"
+			add_list system.ntp.server="ntp.ntsc.ac.cn"
+			add_list system.ntp.server="cn.ntp.org.cn"
+		EOF
+		;;
+	esac
+	uci -q batch <<-EOF
+		set system.@system[0].timezone="CST-8"
+		set system.@system[0].zonename="Asia/Shanghai"
+		set system.@imm_init[0].system_chn="1"
+		commit system
+	EOF
+fi
+
+if ! uci -q get system.@imm_init[0].opkg_mirror >/dev/null && ! uci -q get system.@imm_init[0].apk_mirror >/dev/null; then
+	uci set system.@imm_init[0].apk_mirror="https://mirrors.vsean.net/openwrt"
+	uci commit system
+fi
+apk_mirror="$(uci -q get system.@imm_init[0].apk_mirror)"
+[ -n "$apk_mirror" ] && sed -i.bak "s,https://downloads.immortalwrt.org,$apk_mirror,g" /etc/apk/repositories.d/distfeeds.list
+
+if ! uci -q get system.@imm_init[0].theme >/dev/null; then
+	case "$(uci -q get luci.main.mediaurlbase)" in
+	""|"/luci-static/bootstrap"|"/luci-static/design")
+		uci set luci.main.mediaurlbase=/luci-static/maofan
+		uci commit luci
+		;;
+	esac
+	uci set system.@imm_init[0].theme="1"
+	uci commit system
+fi
+
+exit 0
