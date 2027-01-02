@@ -41,7 +41,7 @@ apk_mirror="$(uci -q get system.@imm_init[0].apk_mirror)"
 if ! uci -q get system.@imm_init[0].theme >/dev/null; then
 	case "$(uci -q get luci.main.mediaurlbase)" in
 	""|"/luci-static/bootstrap"|"/luci-static/design")
-		uci set luci.main.mediaurlbase=/luci-static/maofan
+		uci set luci.main.mediaurlbase=/luci-static/fanchmwrt
 		uci commit luci
 		;;
 	esac
